@@ -3,7 +3,7 @@ import SwiftData
 
 struct TrekListView: View {
     @Query(sort: \Trek.date, order: .reverse) private var treks: [Trek]
-    @State private var store = TrekStore()
+    @State private var viewModel = TrekListViewModel()
     @State private var showFilters = false
 
     var body: some View {
@@ -20,26 +20,26 @@ struct TrekListView: View {
                         Image(systemName: "slider.horizontal.3").font(.title3).padding(12).background(.white, in: Circle())
                     }
                 }
-                TextField("Search trek or location", text: $store.searchText)
+                TextField("Search trek or location", text: $viewModel.searchText)
                     .padding(14).background(.white, in: RoundedRectangle(cornerRadius: 14))
                 if showFilters {
                     VStack(alignment: .leading, spacing: 10) {
                         Text("DIFFICULTY").font(.caption.bold()).foregroundStyle(TrailTheme.muted)
-                        Picker("Difficulty", selection: Binding(get: { store.selectedDifficulty?.rawValue ?? "All" }, set: { store.selectedDifficulty = Difficulty(rawValue: $0) })) {
+                        Picker("Difficulty", selection: Binding(get: { viewModel.selectedDifficulty?.rawValue ?? "All" }, set: { store.selectedDifficulty = Difficulty(rawValue: $0) })) {
                             Text("All").tag("All")
                             ForEach(Difficulty.allCases) { Text($0.rawValue).tag($0.rawValue) }
                         }.pickerStyle(.segmented)
                         HStack {
                             Text("YEAR").font(.caption.bold()).foregroundStyle(TrailTheme.muted)
                             Spacer()
-                            Picker("Year", selection: Binding(get: { store.selectedYear ?? 0 }, set: { store.selectedYear = $0 == 0 ? nil : $0 })) {
+                            Picker("Year", selection: Binding(get: { viewModel.selectedYear ?? 0 }, set: { store.selectedYear = $0 == 0 ? nil : $0 })) {
                                 Text("All years").tag(0)
                                 ForEach(Array(Set(treks.map { Calendar.current.component(.year, from: $0.date) })).sorted(by: >), id: \.self) { year in Text(String(year)).tag(year) }
                             }
                         }
                     }.padding(14).background(.white, in: RoundedRectangle(cornerRadius: 16))
                 }
-                let results = store.filtered(treks)
+                let results = viewModel.filtered(treks)
                 if results.isEmpty {
                     ContentUnavailableView("No matching treks", systemImage: "magnifyingglass", description: Text("Try changing your search or filters."))
                 } else {
@@ -60,11 +60,9 @@ struct TrekRowCard: View {
             TrekDetailView(trek: trek)
         } label: {
             HStack(spacing: 14) {
-                AsyncImage(url: URL(string: trek.imageURL.isEmpty ? "https://images.unsplash.com/photo-1551632811-561732d1e306?w=300&q=70" : trek.imageURL)) { image in
-                    image.resizable().scaledToFill()
-                } placeholder: {
-                    LinearGradient(colors: [TrailTheme.forest, .teal], startPoint: .topLeading, endPoint: .bottomTrailing)
-                        .overlay(Image(systemName: "mountain.2.fill").font(.title).foregroundStyle(.white.opacity(0.8)))
+                ZStack {
+                    LinearGradient(colors: [TrailTheme.forest, .teal, TrailTheme.lime.opacity(0.8)], startPoint: .topLeading, endPoint: .bottomTrailing)
+                    Image(systemName: "mountain.2.fill").font(.system(size: 34)).foregroundStyle(.white.opacity(0.9))
                 }.frame(width: 104, height: 112).clipShape(RoundedRectangle(cornerRadius: 14))
                 VStack(alignment: .leading, spacing: 7) {
                     Text(trek.name).font(.headline).foregroundStyle(TrailTheme.ink).lineLimit(1)
@@ -91,10 +89,10 @@ struct TrekDetailView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                AsyncImage(url: URL(string: trek.imageURL.isEmpty ? "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1000&q=75" : trek.imageURL)) { image in
-                    image.resizable().scaledToFill()
-                } placeholder: { LinearGradient(colors: [TrailTheme.forest, .teal], startPoint: .topLeading, endPoint: .bottomTrailing) }
-                    .frame(height: 250).clipped().clipShape(RoundedRectangle(cornerRadius: 22))
+                ZStack {
+                    LinearGradient(colors: [TrailTheme.forest, .teal, TrailTheme.lime.opacity(0.8)], startPoint: .topLeading, endPoint: .bottomTrailing)
+                    Image(systemName: "mountain.2.fill").font(.system(size: 58)).foregroundStyle(.white.opacity(0.9))
+                }.frame(height: 250).frame(maxWidth: .infinity).clipShape(RoundedRectangle(cornerRadius: 22))
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(trek.name).font(.largeTitle.bold())
@@ -129,7 +127,11 @@ struct TrekDetailView: View {
         }
         .sheet(isPresented: $editing) { NavigationStack { TrekFormView(trek: trek) } }
         .confirmationDialog("Delete this trek?", isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button("Delete", role: .destructive) { context.delete(trek); dismiss() }
+            Button("Delete", role: .destructive) {
+                context.delete(trek)
+                do { try context.save(); dismiss() }
+                catch { context.rollback() }
+            }
         } message: { Text("This action cannot be undone.") }
     }
 }
