@@ -22,12 +22,14 @@ struct MountainHero: View {
     var height: CGFloat = 210
     var body: some View {
         ZStack(alignment: .bottomLeading) {
-            AsyncImage(url: URL(string: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1000&q=75")) { image in
-                image.resizable().scaledToFill()
-            } placeholder: {
-                LinearGradient(colors: [TrailTheme.forest, .teal, TrailTheme.lime], startPoint: .topLeading, endPoint: .bottomTrailing)
-            }
-            .frame(height: height).clipped()
+            LinearGradient(colors: [TrailTheme.forest, .teal, TrailTheme.lime.opacity(0.8)], startPoint: .topLeading, endPoint: .bottomTrailing)
+                .overlay(alignment: .topTrailing) {
+                    Image(systemName: "mountain.2.fill")
+                        .font(.system(size: 76))
+                        .foregroundStyle(.white.opacity(0.16))
+                        .padding(24)
+                }
+                .frame(height: height)
             LinearGradient(colors: [.clear, .black.opacity(0.65)], startPoint: .center, endPoint: .bottom)
             VStack(alignment: .leading, spacing: 5) {
                 Text("THE OUTDOORS IS CALLING").font(.caption2.bold()).tracking(2)
