@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0.8" y2="1"><stop stop-color="#102B55"/><stop offset=".55" stop-color="#176B83"/><stop offset="1" stop-color="#F5A64A"/></linearGradient>
+  <linearGradient id="sun" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFF3B0"/><stop offset="1" stop-color="#FFB347"/></linearGradient>
+  <linearGradient id="mountain" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#DDF4F0"/><stop offset="1" stop-color="#7DB7B1"/></linearGradient>
+  <linearGradient id="front" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#194C59"/><stop offset="1" stop-color="#092C43"/></linearGradient>
+  <clipPath id="round"><rect width="1024" height="1024" rx="220"/></clipPath>
+</defs>
+<g clip-path="url(#round)">
+<rect width="1024" height="1024" fill="url(#sky)"/>
+<circle cx="740" cy="275" r="112" fill="url(#sun)" opacity=".98"/>
+<path d="M0 690 240 365 380 545 590 270 1024 745V1024H0Z" fill="url(#mountain)"/>
+<path d="m470 450 120-180 125 196-89-54-39 47-52-50-35 41Z" fill="#F8FCF5" opacity=".95"/>
+<path d="M0 760 265 520 425 700 680 440 1024 770V1024H0Z" fill="#347D80"/>
+<path d="M0 850 285 670 465 805 730 610 1024 850V1024H0Z" fill="url(#front)"/>
+<path d="M0 915q250-105 480-10t544-5v124H0Z" fill="#092A3B" opacity=".55"/>
+<!-- winding trail -->
+<path d="M610 1024c-15-112 96-145 52-225-33-60-14-105 46-151" fill="none" stroke="#F6C77C" stroke-width="34" stroke-linecap="round" opacity=".95"/>
+<!-- hiker -->
+<circle cx="490" cy="520" r="43" fill="#FFD5A1"/>
+<path d="M452 574q38-32 76 0l36 148h-151Z" fill="#F47D45"/>
+<path d="m454 595-68 104 28 19 81-81M525 594l68 92-26 21-78-67" fill="#F4C18D" stroke="#F4C18D" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="m459 718-33 143h39l46-117 31 117h42l-31-153Z" fill="#102E46"/>
+<path d="M444 475q-4-69 49-75 54 4 57 75l-18-20-69 1Z" fill="#F47D45"/>
+<path d="M543 603q49 14 63 75l-28 14-55-56Z" fill="#D85D39"/>
+<path d="m602 681 39 120" stroke="#E8D4B5" stroke-width="12" stroke-linecap="round"/>
+<path d="m628 795 25 3" stroke="#E8D4B5" stroke-width="10" stroke-linecap="round"/>
+<!-- small summit marker -->
+<path d="M590 270v-95" stroke="#F7F4E9" stroke-width="10" stroke-linecap="round"/>
+<path d="M594 180h68l-22 27 22 26h-68Z" fill="#FFB35D"/>
+</g></svg>
