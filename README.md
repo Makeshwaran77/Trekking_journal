@@ -1,27 +1,38 @@
 # Trekking Journal
 
-A native iPhone trekking journal built with SwiftUI and MVVM.
+A native iPhone trekking journal built with SwiftUI, SwiftData and feature-focused MVVM.
 
 ## Requirements
 - Xcode 16 or later
-- iOS 17.0+
-- iPhone (portrait only)
+- iOS 17.0 or later
+- iPhone only; portrait orientation
 
 ## Features
-- Face ID authentication with a 4-digit local PIN fallback
-- Dashboard with trek statistics and recent adventures
-- Create, read, update and delete trek entries
-- Search by trek name or location; filter by difficulty and year
-- Difficulty insights, local persistence and form validation
+- First-launch 4-digit PIN setup with Keychain storage
+- Face ID unlock when the device supports and has enrolled biometrics
+- PIN fallback when Face ID is unavailable or authentication is cancelled
+- Dashboard with total treks, distance, toughest grade, highest altitude and difficulty breakdown
+- Create, view, edit and delete trek records
+- Search by trek name or location
+- Filter by difficulty and year
+- Input validation and local SwiftData persistence
+- Offline-safe mountain artwork built from SwiftUI gradients and SF Symbols
 
 ## Architecture
-Feature-oriented MVVM: Models, Views, ViewModels and Services are separated into focused files. Trek data is persisted locally using SwiftData.
+- **Models:** Trek and Difficulty
+- **ViewModels:** DashboardViewModel, TrekListViewModel and TrekFormViewModel
+- **Views:** SwiftUI screens and reusable components
+- **Services:** AuthService for LocalAuthentication and Keychain access
+- **Persistence:** SwiftData model container
 
-## Setup
-1. Open `TrekkingJournal.xcodeproj` in Xcode.
-2. Select the `TrekkingJournal` scheme and an iPhone simulator.
-3. Build and run.
-4. On first launch, create a 4-digit PIN. Face ID is used when available and enrolled.
+## Run
+1. Open `TrekkingJournal.xcodeproj` in Xcode on macOS.
+2. Select the `TrekkingJournal` scheme.
+3. Choose an iPhone simulator or connected iPhone.
+4. Build and run.
+5. On first launch, create and confirm a 4-digit PIN.
 
-## Notes
-The project is iPhone-only and portrait-only. Add a Face ID usage description is included in the app Info.plist settings.
+Face ID requires a compatible device with Face ID enrolled. The app uses the PIN if biometrics cannot be evaluated.
+
+## Verification status
+The repository source and project configuration have been reviewed and updated. A successful Xcode build and device test must still be completed on macOS; this cannot be truthfully marked as verified from the GitHub source editor alone.
