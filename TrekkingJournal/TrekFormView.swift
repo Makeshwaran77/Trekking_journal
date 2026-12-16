@@ -33,8 +33,10 @@ struct TrekFormView: View {
         Form {
             Section("TREK INFORMATION") {
                 TextField("Trek name", text: $name)
+                    .textInputAutocapitalization(.words)
                 TextField("Location", text: $location)
-                DatePicker("Date completed", selection: $date, displayedComponents: .date)
+                    .textInputAutocapitalization(.words)
+                DatePicker("Date completed", selection: $date, in: ...Date.now, displayedComponents: .date)
                 TextField("Distance (km)", text: $distance).keyboardType(.decimalPad)
                 TextField("Duration (hours)", text: $duration).keyboardType(.decimalPad)
                 TextField("Highest altitude (m)", text: $altitude).keyboardType(.numberPad)
@@ -48,7 +50,9 @@ struct TrekFormView: View {
                 TextField("Group members", text: $members, axis: .vertical)
                 TextField("Notes and memories", text: $notes, axis: .vertical).lineLimit(4...8)
             }
-            if let errorMessage = viewModel.errorMessage { Section { Text(errorMessage).foregroundStyle(.red) } }
+            if let errorMessage = viewModel.errorMessage {
+                Section { Text(errorMessage).foregroundStyle(.red) }
+            }
             Section {
                 Button(trek == nil ? "Save adventure" : "Update adventure", action: save)
                     .font(.headline).frame(maxWidth: .infinity)
@@ -60,32 +64,19 @@ struct TrekFormView: View {
     }
 
     private func save() {
-        guard !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-              !location.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            errorText = "Please enter both a trek name and location."; return
-        }
-        guard let km = Double(distance), km > 0,
-              let hours = Double(duration), hours > 0,
-              let meters = Int(altitude), meters > 0 else {
-            errorText = "Enter valid positive distance, duration and altitude values."; return
-        }
-        if let trek {
-            trek.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
-            trek.location = location.trimmingCharacters(in: .whitespacesAndNewlines)
-            trek.date = date
-            trek.distance = km
-            trek.durationHours = hours
-            trek.altitude = meters
-            trek.members = members
-            trek.notes = notes
-            trek.difficulty = difficulty
-        } else {
-            context.insert(Trek(name: name.trimmingCharacters(in: .whitespacesAndNewlines),
-                location: location.trimmingCharacters(in: .whitespacesAndNewlines), date: date,
-                distance: km, durationHours: hours, altitude: meters, members: members,
-                notes: notes, difficulty: difficulty))
-        }
-        do { try context.save(); dismiss() }
-        catch { errorText = "Could not save this trek. Please try again." }
+        guard viewModel.save(
+            name: name,
+            location: location,
+            date: date,
+            distance: distance,
+            duration: duration,
+            altitude: altitude,
+            members: members,
+            notes: notes,
+            difficulty: difficulty,
+            existingTrek: trek,
+            context: context
+        ) else { return }
+        dismiss()
     }
 }
