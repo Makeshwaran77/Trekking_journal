@@ -25,14 +25,14 @@ struct TrekListView: View {
                 if showFilters {
                     VStack(alignment: .leading, spacing: 10) {
                         Text("DIFFICULTY").font(.caption.bold()).foregroundStyle(TrailTheme.muted)
-                        Picker("Difficulty", selection: Binding(get: { viewModel.selectedDifficulty?.rawValue ?? "All" }, set: { store.selectedDifficulty = Difficulty(rawValue: $0) })) {
+                        Picker("Difficulty", selection: Binding(get: { viewModel.selectedDifficulty?.rawValue ?? "All" }, set: { viewModel.selectedDifficulty = Difficulty(rawValue: $0) })) {
                             Text("All").tag("All")
                             ForEach(Difficulty.allCases) { Text($0.rawValue).tag($0.rawValue) }
                         }.pickerStyle(.segmented)
                         HStack {
                             Text("YEAR").font(.caption.bold()).foregroundStyle(TrailTheme.muted)
                             Spacer()
-                            Picker("Year", selection: Binding(get: { viewModel.selectedYear ?? 0 }, set: { store.selectedYear = $0 == 0 ? nil : $0 })) {
+                            Picker("Year", selection: Binding(get: { viewModel.selectedYear ?? 0 }, set: { viewModel.selectedYear = $0 == 0 ? nil : $0 })) {
                                 Text("All years").tag(0)
                                 ForEach(Array(Set(treks.map { Calendar.current.component(.year, from: $0.date) })).sorted(by: >), id: \.self) { year in Text(String(year)).tag(year) }
                             }
