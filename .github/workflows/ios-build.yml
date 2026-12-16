@@ -7,6 +7,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: macos-15
@@ -14,5 +17,32 @@ jobs:
       - uses: actions/checkout@v4
       - name: Select Xcode
         run: sudo xcode-select -s /Applications/Xcode_16.4.app/Contents/Developer
+      - name: Generate AppIcon.png from vector artwork
+        if: github.event_name != 'pull_request'
+        run: |
+          cat > /tmp/render_icon.swift <<'SWIFT'
+          import AppKit
+          import Foundation
+          let source = "TrekkingJournal/Assets.xcassets/AppIcon.appiconset/AppIcon.svg"
+          let destination = "TrekkingJournal/Assets.xcassets/AppIcon.appiconset/AppIcon.png"
+          guard let image = NSImage(contentsOfFile: source),
+                let data = image.tiffRepresentation,
+                let bitmap = NSBitmapImageRep(data: data),
+                let png = bitmap.representation(using: .png, properties: [:]) else {
+              fatalError("Unable to render AppIcon.svg as PNG")
+          }
+          try png.write(to: URL(fileURLWithPath: destination))
+          print("Generated 1024x1024 AppIcon.png")
+          SWIFT
+          swift /tmp/render_icon.swift
+          python3 -m json.tool TrekkingJournal/Assets.xcassets/AppIcon.appiconset/Contents.json > /tmp/icon.json
+          mv /tmp/icon.json TrekkingJournal/Assets.xcassets/AppIcon.appiconset/Contents.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add TrekkingJournal/Assets.xcassets/AppIcon.appiconset/AppIcon.png TrekkingJournal/Assets.xcassets/AppIcon.appiconset/Contents.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Add generated iOS app icon PNG"
+            git push
+          fi
       - name: Build for iOS Simulator
         run: xcodebuild -project TrekkingJournal.xcodeproj -scheme TrekkingJournal -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
