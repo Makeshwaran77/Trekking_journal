@@ -3,7 +3,7 @@ import SwiftData
 
 struct DashboardView: View {
     @Query(sort: \Trek.date, order: .reverse) private var treks: [Trek]
-    @State private var store = TrekStore()
+    @State private var viewModel = DashboardViewModel()
 
     var body: some View {
         ScrollView {
@@ -20,11 +20,11 @@ struct DashboardView: View {
                 MountainHero(height: 190)
                 HStack(spacing: 12) {
                     StatCard(title: "TOTAL TREKS", value: "\(treks.count)", icon: "figure.hiking", tint: .green)
-                    StatCard(title: "DISTANCE", value: String(format: "%.1f km", store.totalDistance(treks)), icon: "point.topleft.down.to.point.bottomright.curvepath", tint: .orange)
+                    StatCard(title: "DISTANCE", value: String(format: "%.1f km", viewModel.totalDistance(treks)), icon: "point.topleft.down.to.point.bottomright.curvepath", tint: .orange)
                 }
                 HStack(spacing: 12) {
-                    StatCard(title: "TOUGHEST", value: store.toughest(treks)?.difficulty.rawValue ?? "—", icon: "mountain.2.fill", tint: .purple)
-                    StatCard(title: "ALTITUDE", value: "\(treks.map(\.altitude).max() ?? 0) m", icon: "arrow.up", tint: .blue)
+                    StatCard(title: "TOUGHEST", value: viewModel.toughest(treks)?.difficulty.rawValue ?? "—", icon: "mountain.2.fill", tint: .purple)
+                    StatCard(title: "ALTITUDE", value: "\(viewModel.highestAltitude(treks)) m", icon: "arrow.up", tint: .blue)
                 }
                 HStack {
                     Text("Difficulty breakdown").font(.title3.bold())
@@ -33,7 +33,7 @@ struct DashboardView: View {
                 }
                 VStack(spacing: 13) {
                     ForEach(Difficulty.allCases) { grade in
-                        let count = treks.filter { $0.difficulty == grade }.count
+                        let count = viewModel.count(grade, in: treks)
                         HStack {
                             DifficultyPill(difficulty: grade)
                             GeometryReader { proxy in
