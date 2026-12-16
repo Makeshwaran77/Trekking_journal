@@ -27,6 +27,7 @@ struct AuthView: View {
                             .padding().background(.white, in: RoundedRectangle(cornerRadius: 14))
                     }
                     if let errorText { Text(errorText).font(.caption).foregroundStyle(.orange) }
+                    if let message = auth.message { Text(message).font(.caption).foregroundStyle(.white.opacity(0.8)) }
                     Button(isCreatingPIN || !auth.hasPIN ? "Create secure PIN" : "Unlock journal") {
                         if isCreatingPIN || !auth.hasPIN {
                             guard pin.count == 4, confirmPIN == pin else { errorText = "Enter and confirm the same 4-digit PIN."; return }
