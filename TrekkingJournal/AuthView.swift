@@ -28,13 +28,16 @@ struct AuthView: View {
                     }
                     if let errorText { Text(errorText).font(.caption).foregroundStyle(.orange) }
                     if let message = auth.message { Text(message).font(.caption).foregroundStyle(.white.opacity(0.8)) }
+                    if let message = auth.message { Text(message).font(.caption).foregroundStyle(.white.opacity(0.8)) }
                     Button(isCreatingPIN || !auth.hasPIN ? "Create secure PIN" : "Unlock journal") {
                         if isCreatingPIN || !auth.hasPIN {
                             guard pin.count == 4, confirmPIN == pin else { errorText = "Enter and confirm the same 4-digit PIN."; return }
                             guard auth.savePIN(pin) else { errorText = "Could not securely save PIN. Try again."; return }
                             auth.isUnlocked = true
                         } else if !auth.verifyPIN(pin) {
-                            errorText = "Incorrect PIN. Please try again."
+                            errorText = auth.message
+                        } else {
+                            errorText = nil
                         }
                     }
                     .font(.headline).foregroundStyle(TrailTheme.ink).frame(maxWidth: .infinity).padding()
