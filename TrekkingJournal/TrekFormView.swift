@@ -14,7 +14,7 @@ struct TrekFormView: View {
     @State private var members = ""
     @State private var notes = ""
     @State private var difficulty: Difficulty = .moderate
-    @State private var errorText: String?
+    @State private var viewModel = TrekFormViewModel()
 
     init(trek: Trek? = nil) {
         self.trek = trek
@@ -48,7 +48,7 @@ struct TrekFormView: View {
                 TextField("Group members", text: $members, axis: .vertical)
                 TextField("Notes and memories", text: $notes, axis: .vertical).lineLimit(4...8)
             }
-            if let errorText { Section { Text(errorText).foregroundStyle(.red) } }
+            if let errorMessage = viewModel.errorMessage { Section { Text(errorMessage).foregroundStyle(.red) } }
             Section {
                 Button(trek == nil ? "Save adventure" : "Update adventure", action: save)
                     .font(.headline).frame(maxWidth: .infinity)
