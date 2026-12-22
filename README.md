@@ -8,7 +8,7 @@ A native iPhone trekking journal built with SwiftUI, SwiftData and feature-focus
 - iPhone only; portrait orientation
 
 ## Features
-- First-launch 4-digit PIN setup with Keychain storage
+- First-launch 4-digit PIN setup with a salted SHA-256 digest stored in the device-only Keychain
 - Face ID unlock when the device supports and has enrolled biometrics
 - PIN fallback when Face ID is unavailable or authentication is cancelled
 - Dashboard with total treks, distance, toughest grade, highest altitude and difficulty breakdown
